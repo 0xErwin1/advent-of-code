@@ -77,8 +77,36 @@ func part1(input []string) {
 	fmt.Printf("Part 1: %d nice strings\n", countNiceStrings)
 }
 
+func hasRepeatingPair(s string) bool {
+	for i := 0; i < len(s)-1; i++ {
+		pair := s[i : i+2]
+		rest := s[i+2:]
+		if strings.Contains(rest, pair) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasRepeatWithOneBetween(s string) bool {
+	for i := 0; i < len(s)-2; i++ {
+		if s[i] == s[i+2] {
+			return true
+		}
+	}
+	return false
+}
+
 func part2(input []string) {
-	fmt.Println("Part 2 not implemented yet")
+	countNiceStrings := 0
+
+	for _, line := range input {
+		if hasRepeatingPair(line) && hasRepeatWithOneBetween(line) {
+			countNiceStrings++
+		}
+	}
+
+	fmt.Printf("Part 2: %d nice strings\n", countNiceStrings)
 }
 
 func main() {
