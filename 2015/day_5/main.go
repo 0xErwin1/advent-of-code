@@ -31,40 +31,47 @@ func loadInput() []string {
 	return strSplited
 }
 
-func containNiceVowels(s string) bool {
-	strSplited := strings.Split(s, "")
-	count := 0
-
-	for _, letter := range strSplited {
-		switch letter {
-		case "a", "e", "i", "o", "u":
-			count++
-			break
+func hasThreeVowels(s string) bool {
+	vowels := 0
+	for _, c := range s {
+		switch c {
+		case 'a', 'e', 'i', 'o', 'u':
+			vowels++
+			if vowels >= 3 {
+				return true
+			}
 		}
 	}
+	return false
+}
 
-	return count == 3
+func hasDoubleLetter(s string) bool {
+	for i := 0; i < len(s)-1; i++ {
+		if s[i] == s[i+1] {
+			return true
+		}
+	}
+	return false
 }
 
 func part1(input []string) {
 	countNiceStrings := 0
-	notValidStringsRegex := regexp.MustCompile(`(ab|cd|pq|xy)`)
-	notValidTwoLettersRegex := regexp.MustCompile(`([a-z])*`)
+	notValidStringsRegex := regexp.MustCompile(`ab|cd|pq|xy`)
 
 	for _, line := range input {
-		niceVowels := containNiceVowels(line)
-		twoLetters := notValidTwoLettersRegex.MatchString(line)
-		notValidStrings := notValidStringsRegex.MatchString(line)
-
-		fmt.Printf("Line: %s, Nice Vowels: %t, Two Letters: %v, Not Valid Strings: %t\n", line, niceVowels, twoLetters, notValidStrings)
-
-		if notValidStrings {
+		if !hasThreeVowels(line) {
 			continue
 		}
 
-		if niceVowels && twoLetters {
-			countNiceStrings++
+		if !hasDoubleLetter(line) {
+			continue
 		}
+
+		if notValidStringsRegex.MatchString(line) {
+			continue
+		}
+
+		countNiceStrings++
 	}
 
 	fmt.Printf("Part 1: %d nice strings\n", countNiceStrings)
