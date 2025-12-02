@@ -3,19 +3,65 @@ import os from "std::os";
 import regex from "std::regex";
 
 const INPUT: string = "input.txt";
+const DIAL_SIZE: i32 = 100;
+const START_POS: i32 = 50;
 
 function inputLoad(): Result<string[]> {
   let file: io::File = io::File::open(INPUT)?;
 
-  let source: string[] = file.read().split('\n');
+  let lines: string[] = file.read().split('\n');
 
   file.close();
 
-  return source;
+  return lines;
+}
+
+function wrap(n: i32): i32 {
+  let mut r: i32 = n % DIAL_SIZE;
+
+  if (r < 0) {
+    r += DIAL_SIZE;
+  }
+
+  return r;
+}
+
+function zerosDuringMove(position: i32, direction: char, moves: i32): i32 {
+  if (moves <= 0) {
+    return 0;
+  }
+
+  let pos: i32 = wrap(position);
+  let mut firstStep: i32 = 0;
+
+  match (direction) {
+    'R' if (pos == 0) -> firstStep = 100,
+    'R' -> firstStep = 100 - pos,
+    'L' if (pos == 0) -> firstStep = 100,
+    'L' -> firstStep = pos,
+    _ -> return 0,
+  };
+
+  if (moves < firstStep) {
+    return 0;
+  }
+
+  return 1 + ((moves - firstStep) / 100);
+}
+
+function applyMove(position: i32, direction: char, moves: i32): i32 {
+  let mut newPos: i32 = position;
+
+  match (direction) {
+    'R' -> newPos += moves,
+    'L' -> newPos -= moves,
+    _   -> {},
+  };
+
+  return wrap(newPos);
 }
 
 function main(): void {
-  let instructionRegex: regex::Regex = regex::Regex::compile("^([RL])(\\d+)$").unwrap();
   let sourceResult: Result<string[]> = inputLoad();
 
   if (sourceResult.isErr()) {
@@ -23,35 +69,40 @@ function main(): void {
     os::exit(-1);
   }
 
-  let source: string[] = sourceResult.unwrap();
+  let lines: string[] = sourceResult.unwrap();
+  let instructionRegex: regex::Regex = regex::Regex::compile("^([RL])(\\d+)$").unwrap();
 
-  let mut total: u32 = 0;
-  let mut currentPosition: i32 = 50;
+  let mut position: i32 = START_POS;
 
-  for (let index = 0; index < source.length(); index++) {
-    let line: string = source[index].trim();
+  let mut totalEndZeros: i32 = 0;
 
+  let mut totalClickZeros: i32 = 0;
+
+  for (let index = 0; index < lines.length(); index++) {
+    let line = lines[index].trim();
     if (line == "") {
       continue;
     }
 
-    let caps: Tuple<string> = instructionRegex.captures(line).unwrap();
+    let caps: Option<Tuple<string>> = instructionRegex.captures(line);
+    if (caps.isNone()) {
+      continue;
+    }
+
+    let caps: Tuple<string> = caps.unwrap();
     let direction: char = caps[1].toChar().unwrap();
     let moves: i32 = caps[2].parse().unwrap();
 
-    match (direction) {
-      'L' -> currentPosition -= moves,
-      'R' -> currentPosition += moves,
-      _   -> {},
-    };
+    totalClickZeros += zerosDuringMove(position, direction, moves);
 
-    currentPosition = ((currentPosition % 100) + 100) % 100;
+    position = applyMove(position, direction, moves);
 
-    if (currentPosition == 0) {
-      total++;
+    if (position == 0) {
+      totalEndZeros += 1;
     }
   }
 
-  io::println("Part 1: ${total}");
+  io::println("Part 1: ${totalEndZeros}");
+  io::println("Part 2: ${totalClickZeros}");
 }
 
