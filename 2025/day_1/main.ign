@@ -1,0 +1,57 @@
+import io from "std::io";
+import os from "std::os";
+import regex from "std::regex";
+
+const INPUT: string = "input.txt";
+
+function inputLoad(): Result<string[]> {
+  let file: io::File = io::File::open(INPUT)?;
+
+  let source: string[] = file.read().split('\n');
+
+  file.close();
+
+  return source;
+}
+
+function main(): void {
+  let instructionRegex: regex::Regex = regex::Regex::compile("^([RL])(\\d+)$").unwrap();
+  let sourceResult: Result<string[]> = inputLoad();
+
+  if (sourceResult.isErr()) {
+    io::println("Error loading input");
+    os::exit(-1);
+  }
+
+  let source: string[] = sourceResult.unwrap();
+
+  let mut total: u32 = 0;
+  let mut currentPosition: i32 = 50;
+
+  for (let index = 0; index < source.length(); index++) {
+    let line: string = source[index].trim();
+
+    if (line == "") {
+      continue;
+    }
+
+    let caps: Tuple<string> = instructionRegex.captures(line).unwrap();
+    let direction: char = caps[1].toChar().unwrap();
+    let moves: i32 = caps[2].parse().unwrap();
+
+    match (direction) {
+      'L' -> currentPosition -= moves,
+      'R' -> currentPosition += moves,
+      _   -> {},
+    };
+
+    currentPosition = ((currentPosition % 100) + 100) % 100;
+
+    if (currentPosition == 0) {
+      total++;
+    }
+  }
+
+  io::println("Part 1: ${total}");
+}
+
