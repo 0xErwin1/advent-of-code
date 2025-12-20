@@ -13,5 +13,6 @@ bin/
 *.o
 *.out
 2015/day_3/day_3
+main
 
 .env
