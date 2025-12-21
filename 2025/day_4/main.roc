@@ -9,8 +9,10 @@ main! = |_args|
     when File.read_utf8!("input.txt") is
         Ok(content) ->
             grid = parse_grid(content)
-            count = count_accessible(grid)
-            Stdout.line!("Part 1: ${Num.to_str(count)}")
+            count1 = count_accessible(grid)
+            count2 = simulate_removal(grid, 0)
+            Stdout.line!("Part 1: ${Num.to_str(count1)}")?
+            Stdout.line!("Part 2: ${Num.to_str(count2)}")
 
         Err(_) ->
             Stdout.line!("Error leyendo input.txt")
@@ -45,9 +47,56 @@ count_accessible = |grid|
             ),
     )
 
+simulate_removal : List (List U8), U64 -> U64
+simulate_removal = |grid, total_removed|
+    height = List.len(grid)
+    accessible = find_accessible(grid, height)
+
+    if List.is_empty(accessible) then
+        total_removed
+    else
+        new_grid = remove_rolls(grid, accessible)
+        removed_count = List.len(accessible)
+        simulate_removal(new_grid, total_removed + removed_count)
+
+find_accessible : List (List U8), U64 -> List (U64, U64)
+find_accessible = |grid, height|
+    List.walk_with_index(
+        grid,
+        [],
+        |acc, row, y|
+            width = List.len(row)
+            List.walk_with_index(
+                row,
+                acc,
+                |inner_acc, cell, x|
+                    if cell == '@' then
+                        neighbors = count_neighbors(grid, x, y, width, height)
+                        if neighbors < 4 then
+                            List.append(inner_acc, (x, y))
+                        else
+                            inner_acc
+                    else
+                        inner_acc,
+            ),
+    )
+
+remove_rolls : List (List U8), List (U64, U64) -> List (List U8)
+remove_rolls = |grid, positions|
+    List.walk(
+        positions,
+        grid,
+        |g, (x, y)|
+            when List.get(g, y) is
+                Ok(row) ->
+                    new_row = List.set(row, x, '.')
+                    List.set(g, y, new_row)
+
+                Err(_) -> g,
+    )
+
 count_neighbors : List (List U8), U64, U64, U64, U64 -> U64
 count_neighbors = |grid, x, y, width, height|
-    # Check all 8 directions
     dirs = [
         (-1, -1),
         (0, -1),
