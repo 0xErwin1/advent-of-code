@@ -1,0 +1,25 @@
+[package]
+name = "day_1"
+version = "0.1.0"
+authors = []
+description = "A Ignis project"
+keywords = []
+license = "MIT"
+repository = ""
+
+[ignis]
+std = true
+std_path = "/home/iperez/.local/share/ignis/std"
+
+[build]
+bin = true
+source_dir = "src"
+entry = "main.ign"
+out_dir = "build"
+opt_level = 0
+debug = false
+target = "c"
+cc = "cc"
+cflags = []
+emit = []
+

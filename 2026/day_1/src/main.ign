@@ -1,0 +1,32 @@
+import HashMap, Entry, entries from "std::collections::hash_map";
+import Shared from "../../shared";
+
+const INPUT: str = "./input.txt";
+
+function main(): i32 {
+  let input = Shared::load(INPUT)
+    .lines()
+    .map((v: &String): i32 -> v.parse<i32>().unwrapOr(-1))
+    .filter((value: &i32): boolean -> *value >= 0);
+
+  let mut values = HashMap::new<i32, i32>();
+
+  for (let number of &input) {
+    let count: &mut i32 = values.getOrInsert(number, 0);
+    count += 1;
+  }
+
+  entries(&values)
+    .sorted((a: &Entry<i32, i32>, b: &Entry<i32, i32>): i32 -> b.value - a.value)
+    .take(3)
+    .fold(1, (acc: i32, entry: &Entry<i32, i32>): i32 -> acc * entry.key)
+    |> Shared::printPart("Part 1 ", _);
+
+  entries(&values)
+    .sorted((a: &Entry<i32, i32>, b: &Entry<i32, i32>): i32 -> a.value - b.value)
+    .take(3)
+    .fold(1, (acc: i32, entry: &Entry<i32, i32>): i32 -> acc * entry.key)
+    |> Shared::printPart("Part 2 ", _);
+
+  return 0;
+}

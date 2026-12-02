@@ -1,0 +1,12 @@
+import Fs from "std::fs";
+import Io from "std::io";
+
+export namespace Shared {
+  function load(path: str): String {
+    let result: Result<String, Io::IoError> = Fs::readToString(path);
+    if (result.isError()) {
+      @panic("could not read input file");
+    }
+    return result.unwrap();
+  }
+}

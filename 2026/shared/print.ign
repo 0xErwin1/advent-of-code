@@ -1,0 +1,9 @@
+import Io from "std::io";
+
+export namespace Shared {
+  function printPart(label: str, value: i32): void {
+    value.toString()
+      |> String::create(label).concat
+      |> Io::println;
+  }
+}

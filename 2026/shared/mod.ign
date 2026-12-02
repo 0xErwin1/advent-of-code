@@ -1,0 +1,4 @@
+import _ from "./input.ign";
+import _ from "./print.ign";
+
+export namespace Shared {}
