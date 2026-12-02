@@ -1,0 +1,63 @@
+import Shared from "../../shared";
+import HashMap from "std::collections";
+
+const INPUT: str = "./input.txt";
+const COLORS: char[6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
+const PATH: char[6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
+function countOccurrences(input: &Vector<char>): HashMap<char, i32> {
+  let mut remaining: HashMap<char, i32> = HashMap::new<char, i32>();
+
+  for (let color of input) {
+    remaining.getOrInsert(color, 0) += 1;
+  }
+
+  return remaining;
+}
+
+function part2(input: &Vector<char>): void {
+  let mut remaining: HashMap<char, i32> = countOccurrences(input);
+  let mut current: u64 = 0;
+  let mut total: i32 = 0;
+
+  for (let i: u64 = 0; i < input.length(); i++) {
+    for (let distance: u64 = 6; distance >= 1; distance--) {
+      let target: u64 = (current + distance) % 6;
+      let color: char = PATH[target];
+      let count: &mut i32 = remaining.getOrInsert(color, 0);
+
+      if (*count > 0) {
+        count -= 1;
+        total += distance as i32;
+        current = target;
+        break;
+      }
+    }
+  }
+
+  Shared::printPart("Part 2 ", total);
+}
+
+function part1(input: &Vector<char>): void {
+  let mut current: u64 = 0;
+  let mut total: u64 = 0;
+
+  for (let color of input) {
+    let Option::SOME(index) = COLORS.indexOf(color) else {
+      continue;
+    };
+    total += ((index + 5 - current) % 6) + 1;
+    current = index;
+  }
+
+  Shared::printPart("Part 1 ", total);
+}
+
+function main(): i32 {
+  let input = Shared::load(INPUT).toVectorChars();
+  part1(&input);
+  part2(&input);
+
+  return 0;
+}
